@@ -153,6 +153,7 @@ dl.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
 .face{aspect-ratio:7/12;border-radius:4px;overflow:hidden;background:var(--soft);display:grid;place-items:center;font-size:.6rem;text-align:center;line-height:1.2;flex:none}
 .deckb{display:flex;gap:6px}.deckb button{flex:1;font:inherit;border:1px solid var(--rule,#ddd);background:transparent;border-radius:10px;padding:8px;cursor:pointer;color:inherit}.deckb button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 .face img{width:100%;height:100%;object-fit:cover;display:block}
+.sigrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;border:1px dashed var(--accent);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:.92rem}.sigrow .hint{margin:0}
 .face.r img{transform:rotate(180deg)}
 .board{position:relative;width:100%;background:var(--soft);border-radius:12px;margin:0 auto}
 .bwrap{display:flex;flex-direction:column;gap:6px}
@@ -587,6 +588,7 @@ function sessHTML(s,open){
   <div class="q">${s.question?'「'+esc(s.question)+'」':'<span style="color:var(--muted)">（沒有記問句）</span>'}</div>
   <div class="mini">${cards.filter(c=>c.c).map(c=>face(c)).join('')}</div></summary><div class="bd">`;
   if(s.questionFix)h+=`<div><div class="lbl">✏️ 問句修正</div><div class="box">${esc(s.questionFix)}</div></div>`;
+  if(s.sig)h+=`<div class="hint">本次工作指示牌：${esc(s.sig)}</div>`;
   if(s.mind&&s.mind.c)h+=`<div class="hint">心態牌：${cname(s.mind)}</div>`;
   if((s.ins||[]).some(x=>x.c))h+=`<div class="hint">插牌：${s.ins.filter(x=>x.c).map(insTxt).join('、')}</div>`;
   if(cards.some(c=>c.c)||(s.mind&&s.mind.c)||(s.ins||[]).some(x=>x.c))h+=`<div>${boardHTML(s)}</div>`;
@@ -707,7 +709,7 @@ function drawSectionHTML(){return `<div class="panel fs">
     <div class="f"><label class="l">牌卡</label><div class="deckb" id="sDeck"><button type="button" data-deck="tarot" aria-pressed="${F.deck!=='len'}">🃏 塔羅</button><button type="button" data-deck="len" aria-pressed="${F.deck==='len'}">🔮 雷諾曼</button></div>
       <button type="button" class="btn sm ghost" id="lnPasteB" style="align-self:flex-start;margin-top:6px">📋 貼上雷諾曼紀錄</button>
       <div id="lnPaste" hidden style="margin-top:6px"><textarea id="lnTxt" rows="4" placeholder="在雷諾曼手冊按「複製到個案簿」，再長按這裡貼上"></textarea><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm pri" id="lnGo">匯入</button><button type="button" class="btn sm ghost" id="lnNo">取消</button></div><p class="hint" id="lnMsg"></p></div></div>
-    <div class="f"><label class="l" for="sSpread">牌陣</label><select id="sSpread">${spreadOptions(F.spread,F.deck)}</select><div id="spNote"></div><div id="lenTech"></div></div>
+    <div class="f"><label class="l" for="sSpread">牌陣</label><select id="sSpread">${spreadOptions(F.spread,F.deck)}</select><div id="spNote"></div><div id="sigBox"></div><div id="lenTech"></div></div>
     <div id="liveBox" class="live"></div>
     <div id="mindBox"></div>
     <div id="posBox" class="fs"></div>
@@ -724,9 +726,12 @@ function bindDrawSection(){if(isDesk()&&$('sLeft'))$('sLeft').appendChild($('liv
     if(F.cards.some(c=>c.c)&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='確定取代';$('lnMsg').textContent='這會取代目前選的牌，再按一次確認。';return}
     lnApply(J);$('lnPaste').hidden=true;$('lnTxt').value='';$('lnMsg').textContent='';b.textContent='匯入';delete b.dataset.ok;toast('已匯入雷諾曼紀錄')};
   drawPos()}
+const WSOPT=[['14 狐狸','法國學派'],['32 月亮','荷蘭學派'],['35 船錨','德國學派']],WSC={len3:1,len5:2,len9:4};
+let FC=null,SIGED=false;
+const wsSel=(id,v)=>`<select id="${id}"><option value="">— 選一張 —</option>${WSOPT.map(([n,sc])=>`<option value="${n}"${v===n?' selected':''}>${n}（${sc}）</option>`).join('')}</select>`;
 const LENSET=new Set(CARDS.filter(c=>c.s==='len').map(c=>c.n));
 function lnApply(J){const ok=c=>LENSET.has(c)?c:'',ids=['len2','len3','len5','len9'];
-  F.deck='len';F.spread=ids.includes(J.spread)?J.spread:'self';F.lenCore=typeof J.core==='number'?J.core:undefined;
+  F.deck='len';F.spread=ids.includes(J.spread)?J.spread:'self';F.lenCore=typeof J.core==='number'?J.core:undefined;delete F.sig;{const sg=J.sig?[...LENSET].find(n=>n.split(' ')[0]===String(J.sig)):'';if(sg)F.sig=sg}
   F.cards=J.cards.map((c,i)=>({c:ok(c),r:false,aux:((J.aux||{})[i]||[]).map(x=>({c:ok(x),r:false}))}));
   F.labels=F.spread==='self'?(J.labels||[]).slice():[];F.mind={c:'',r:false};F.ins=[];
   const setv=(id,v,force)=>{const el=$(id);if(el&&v&&(force||!el.value.trim()))el.value=v};
@@ -744,7 +749,26 @@ function lenTechHTML(){if(F.deck!=='len')return '';const id=F.spread,L='ABCDEFGH
   else if(id==='len9')h=row('核心',`中心 ${n(4)}`);
   else return '';
   return `<details class="spn" open><summary>🔮 技法提示</summary>${top}${h}<p class="hint" style="margin:4px 0 0">輔助牌只補充它那一張，不列入故事線、鏡射和結束牌。</p></details>`}
-function drawLenTech(){const el=$('lenTech');if(!el)return;el.innerHTML=lenTechHTML();const s=$('lenCore');if(s)s.onclick=e=>{const b=e.target.closest('button');if(!b)return;F.lenCore=+b.dataset.v;drawLenTech()}}
+function sigFix(){if(!F.sig)return false;const w=WSC[F.spread];
+  if(F.deck!=='len'||w==null){const sg=F.sig;F.cards.forEach(c=>{if(c.c===sg)c.c=''});delete F.sig;return true}
+  let ch=false;F.cards.forEach((c,i)=>{if(i!==w&&c.c===F.sig){c.c='';ch=true}(c.aux||[]).forEach(a=>{if(a.c===F.sig){a.c='';ch=true}})});
+  if(F.cards[w]&&F.cards[w].c!==F.sig){F.cards[w].c=F.sig;F.cards[w].r=false;ch=true}
+  if(F.spread==='len3'&&F.lenCore!==1){F.lenCore=1;ch=true}return ch}
+function drawSig(){const el=$('sigBox');if(!el)return;if(F.deck!=='len'){el.innerHTML='';return}
+  const cs=SET.worksig||'',w=WSC[F.spread],sch=n=>(WSOPT.find(o=>o[0]===n)||[])[1]||'';
+  let h;
+  if(F.sig)h=`<span>本次工作指示牌：<b>${esc(F.sig)}</b>，放在正中央 ${'ABCDEFGHI'[w]}</span><button type="button" class="btn sm ghost" id="sigOff">不使用</button>`;
+  else if(!cs||SIGED)h=`<span>我的工作指示牌：</span>${wsSel('sigIn',cs)}<button type="button" class="btn sm pri" id="sigSave">儲存</button>${cs?'<button type="button" class="btn sm ghost" id="sigCancel">取消</button>':''}<span class="hint">${cs?'':'尚未設定。'}選定後，平常沿用同一張。</span>`;
+  else if(w==null)h=`<span>我的工作指示牌：<b>${esc(cs)}</b></span><button type="button" class="btn sm ghost" id="sigEdit">修改</button><span class="hint">這個牌陣沒有固定的中央位置，照原本流程抽牌。</span>`;
+  else h=`<span>我的工作指示牌：<b>${esc(cs)}</b><span class="hint">（${esc(sch(cs))}）</span></span><button type="button" class="btn sm" id="sigOn">本次使用</button><button type="button" class="btn sm ghost" id="sigEdit">修改</button><span class="hint">沒有按就照原本流程抽牌</span>`;
+  el.innerHTML=`<div class="sigrow">${h}</div>`;
+  if($('sigOn'))$('sigOn').onclick=()=>{F.sig=cs;sigFix();drawPos()};
+  if($('sigEdit'))$('sigEdit').onclick=()=>{SIGED=true;drawSig()};
+  if($('sigCancel'))$('sigCancel').onclick=()=>{SIGED=false;drawSig()};
+  if($('sigSave'))$('sigSave').onclick=async()=>{const v=$('sigIn').value;if(!v){toast('先選一張牌喔');return}SET.worksig=v;SIGED=false;try{await col('meta').doc('settings').set(SET);toast('已儲存')}catch(e){toast('儲存失敗，請再試一次')}drawSig()};
+  if($('sigOff'))$('sigOff').onclick=()=>{const w2=WSC[F.spread];if(w2!=null&&F.cards[w2]&&F.cards[w2].c===F.sig)F.cards[w2].c='';delete F.sig;drawPos()};
+  if(F.sig&&w!=null){const p=sheet.querySelector(`#posBox .pick[data-i="${w}"]:not([data-a])`);if(p){const sl=p.querySelector('select');if(sl)sl.disabled=true}}}
+function drawLenTech(){if(sigFix()){drawPos();return}drawSig();const el=$('lenTech');if(!el)return;el.innerHTML=lenTechHTML();const s=$('lenCore');if(s&&F.sig)s.hidden=true;if(s)s.onclick=e=>{const b=e.target.closest('button');if(!b)return;F.lenCore=+b.dataset.v;drawLenTech()}}
 function blankDraw(spread){return {spread:spread||'time',cards:[],labels:[],mind:{c:'',r:false},ins:[]}}
 function normDraw(o){if(!o.mind)o.mind={c:'',r:false};if(!o.labels)o.labels=[];if(!o.ins)o.ins=[];if(!o.cards)o.cards=[];return o}
 function cleanDraw(o){const sp=spreadOf(o.spread);
@@ -754,7 +778,7 @@ function cleanDraw(o){const sp=spreadOf(o.spread);
   o.posNames=sp.id==='self'?o.labels.map((l,i)=>l||('第 '+(i+1)+' 張')):(o.posNames&&o.posNames.length&&sp.hidden?o.posNames:sp.pos.slice());
   delete o._excl;return o}
 function openSessForm(c,s,opts){
-  if(!c)return;const isNew=!s;opts=opts||{};const me=!!c.self,qk=!!c.quick;
+  if(!c)return;FC=c;SIGED=false;const isNew=!s;opts=opts||{};const me=!!c.self,qk=!!c.quick;
   F=s?JSON.parse(JSON.stringify(s)):Object.assign(blankDraw(opts.spread),{id:uid(),clientId:c.id||'',kind:me?'self':qk?'quick':'client',date:today(),photos:[],place:me?'':(SET.places||[])[0]||''});
   normDraw(F);if(!F.photos)F.photos=[];
   fitCards();
@@ -996,6 +1020,7 @@ function openSettings(){
   openSheet(`<div class="wrap"><div class="sh"><h2>設定</h2><button class="iconbtn" id="tx">✕</button></div>
   <div class="panel fs"><h3>封面密碼</h3><p class="hint">${SET.pin?'目前有設定密碼。':'目前沒有密碼，按「開始」就能進入。'}資料只存在這台裝置的瀏覽器，密碼是防止手機放桌上時被旁人點開。</p>
     <input id="pin1" type="password" inputmode="numeric" maxlength="8" placeholder="新密碼（4–8 位數字）"><div class="row"><button class="btn sm pri" id="pinSave">設定密碼</button>${SET.pin?'<button class="btn sm ghost" id="pinDel">取消密碼</button>':''}</div><p class="hint" id="pinMsg"></p></div>
+  <div class="panel fs"><h3>我的工作指示牌（雷諾曼）</h3><p class="hint">選定後，平常沿用同一張。排牌前先確認這次是否需要用到它。</p>${wsSel('setSig',SET.worksig||'')}<p class="hint" id="setSigMsg"></p></div>
   <div class="panel fs"><h3>備份與還原</h3><p class="hint">資料只存在這台裝置的瀏覽器。換手機、清除瀏覽器資料或刪掉主畫面捷徑前，先匯出備份；建議每個月備份一次。${(()=>{let t='';try{t=localStorage.getItem('zxcb__bk')||''}catch(e){}return t?'上次備份：'+esc(t):'還沒有備份過。'})()}</p>
     <div class="row"><button class="btn sm pri" id="bkOut">⬇️ 匯出備份</button><label class="btn sm ghost">⬆️ 匯入備份<input id="bkIn" type="file" accept=".json,application/json" hidden></label></div><p class="hint" id="bkMsg"></p></div>
   <div class="panel fs"><h3>常用地點</h3><p class="hint">填過的地點會自動記住，點 ✕ 可以移除。</p><div class="chips" id="plc">${(SET.places||[]).map((p,i)=>`<span class="chip">${esc(p)} <button type="button" class="x" data-rmset="places-${i}" style="padding:0 2px">✕</button></span>`).join('')||'<span class="hint">還沒有</span>'}</div></div>
@@ -1004,6 +1029,7 @@ function openSettings(){
   $('tx').onclick=closeSheet;
   $('bkOut').onclick=()=>{const d=today(),blob=new Blob([JSON.stringify({app:'zxcb',v:1,at:new Date().toISOString(),data:LDB.dump()})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='個案簿備份_'+d+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);try{localStorage.setItem('zxcb__bk',d)}catch(e){}$('bkMsg').textContent='已匯出，檔案在「下載」裡，記得存到雲端硬碟或傳給自己。'};
   $('bkIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=='zxcb'||!o.data)throw 0;LDB.restore(o.data);$('bkMsg').textContent='已匯入！相同的紀錄會更新，原本的資料不會被刪掉。';toast('已匯入備份')}catch(err){$('bkMsg').textContent='這不是個案簿的備份檔，請確認檔案。'}};
+  $('setSig').onchange=async()=>{const v=$('setSig').value;if(!v)return;SET.worksig=v;try{await col('meta').doc('settings').set(SET);$('setSigMsg').textContent='已儲存：'+v}catch(e){$('setSigMsg').textContent='儲存失敗'}};
   $('pinSave').onclick=async()=>{const v=$('pin1').value.trim();if(!/^\d{4,8}$/.test(v)){$('pinMsg').textContent='請輸入 4–8 位數字';return}SET.pin=await sha(v);try{await col('meta').doc('settings').set(SET);$('pinMsg').textContent='已設定，下次回到封面要輸入密碼。';$('pin1').value=''}catch(e){$('pinMsg').textContent='儲存失敗'}};
   if($('pinDel'))$('pinDel').onclick=async()=>{delete SET.pin;try{await col('meta').doc('settings').set(SET);openSettings();toast('已取消密碼')}catch(e){}};
   sheet.onclick=async e=>{const b=e.target.closest('[data-rmset]');if(!b)return;const [k,i]=b.dataset.rmset.split('-');SET[k]=(SET[k]||[]).filter((_,j)=>j!==+i);try{await col('meta').doc('settings').set(SET)}catch(err){}openSettings()};
