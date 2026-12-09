@@ -49,6 +49,11 @@ input[type=date]{-webkit-appearance:none;appearance:none;display:block;text-alig
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:20px;height:20px;min-height:0;padding:0;margin:0;flex:none;accent-color:var(--line)}
 .ck{display:flex;gap:8px;align-items:center;font-size:.9rem;cursor:pointer}
+.lnpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.lnone{display:flex;flex-direction:column;gap:2px;min-width:0}.lnone .pick{flex-wrap:wrap}.lnone small{font-size:.72rem;color:var(--muted)}
+.lnatop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px}
+.lnwn{display:flex;gap:4px;flex-wrap:wrap}.lnwrow{display:flex;gap:6px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin-top:8px;padding-top:6px;border-top:1px dashed #7a6fae}.lnwrow .face{width:40px;border:1.5px solid #7a6fae}.lnwrow small{font-size:.7rem;color:var(--muted);align-self:center}
+.lnato{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px}.lnato select{flex:1;min-width:0}
+.lnalive{display:flex;gap:4px;justify-content:center;margin-top:6px;flex-wrap:wrap}.lnalive .face{width:34px}.lnalive span{font-size:11px;color:var(--muted);align-self:center}
 textarea{min-height:76px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--line);outline-offset:0;border-color:var(--line)}
 label.l{display:block;font-size:.82rem;font-weight:700;color:var(--muted);margin:0 0 4px}
@@ -169,8 +174,13 @@ dl.kv dd{margin:0;white-space:pre-wrap;word-break:break-word}
 .slot .no{z-index:6}
 .slot .auxf{position:absolute;width:78%;transform:rotate(16deg);transform-origin:center;z-index:4}
 .slot .auxf .face{box-shadow:0 2px 5px rgba(0,0,0,.3);border:1.5px solid var(--hl)}
-.slot .auxf.mf{width:62%;transform:rotate(-8deg);z-index:3}
+.slot .auxf.mf{width:58%;transform:rotate(-8deg);z-index:3}
 .slot .auxf.mf .face{border-color:var(--accent)}
+.slot .hsf{position:absolute;width:62%;left:70%;top:42%;z-index:4}.slot .hsf .face{border:1.5px solid #6f8f6a;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.hrow{display:flex;gap:8px;align-items:center;margin-top:6px}.hrow .face{width:34px;border:1px solid #6f8f6a}.hrow select{flex:1;min-width:0}.hrow .t{color:#5a7a55;font-size:.85rem;flex:none}
+.slot .lnf{position:absolute;width:62%;top:calc(100% + 5px);transform:translateX(-50%);z-index:5}
+.slot .lnf .face{border:1.5px solid #7a6fae;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.mslot.ln .no{background:#7a6fae}.mslot.ln .face{border-color:#7a6fae}
 .mrow{border-left-color:color-mix(in srgb,var(--accent) 40%,transparent)}
 .mrow .t{color:var(--accent)}
 .slot.x .no{transform:rotate(-90deg)}
@@ -423,6 +433,10 @@ function pyrSVG(p,yy,m,d){const ys=String(yy).padStart(4,'0'),pad=v=>String(v).p
 function personNo(c){if(!c.solar)return null;const [y,m,d]=c.solar.split('-').map(Number);return pyramid(y,m,d).top}
 
 /* ===== 牌 ===== */
+const HOUSE_CARDS=["1 糖果屋", "2 木屋", "3 石頭屋", "4 莊園", "5 馬戲團", "6 鬼屋", "7 透天厝", "8 摩天大樓", "9 公寓社區", "10 狗屋", "11 懷舊雜貨店", "12 雪屋", "13 山洞", "14 蒙古包", "15 浪漫小屋", "16 澡堂", "17 廟宇", "18 帳篷", "19 廢墟", "20 海盜船", "21 飛碟屋", "22 燈塔", "23 露營車", "24 城堡", "25 教堂", "26 氣球屋", "27 崖邊屋", "28 醫院", "29 消防隊", "30 墳場", "31 法院", "32 原始部落", "33 蘑菇屋", "34 碉堡", "35 農舍", "36 公家機關", "37 玻璃屋", "38 郵局", "39 溫室", "40 鳥籠", "41 皇宮", "42 咖啡廳", "43 便利商店", "44 火車站", "45 歌劇院", "46 古代遺跡", "47 書店", "48 酒吧", "49 熱炒店", "50 深夜食堂", "51 加油站", "52 運動中心", "53 鐘錶行", "54 資源回收廠", "55 樹洞", "56 美容沙龍", "57 偵探事務所", "58 幼兒園", "59 新聞台", "60 海市蜃樓", "61 證券交易所", "62 當鋪", "63 慈善機構", "64 密室逃脫", "65 占卜命相館", "66 里民中心"];
+const hNum=h=>{const m=/^(\d+)/.exec(h||'');return m&&+m[1]>=1&&+m[1]<=66?+m[1]:null};
+function hFace(h){if(!h)return `<div class="face"></div>`;const n=hNum(h);return n?`<div class="face hf" title="心房卡：${esc(h)}"><img src="house/${String(n).padStart(2,'0')}.jpg" alt="${esc(h)}" decoding="async" onerror="this.parentNode.textContent=this.alt"></div>`:`<div class="face hf">${esc(h)}</div>`}
+function hOpts(v){const used=new Set((F&&F.cards||[]).map(c=>c.h).filter(Boolean));return '<option value="">— 選心房卡 —</option>'+(v&&!HOUSE_CARDS.includes(v)?`<option selected>${esc(v)}</option>`:'')+HOUSE_CARDS.map(x=>used.has(x)&&x!==v?'':`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}
 function face(c,cls=''){if(!c||!c.c)return `<div class="face ${cls}"></div>`;const i=CIDX[c.c];const alt=esc(c.c)+(c.r?'（逆位）':'');
   if(i==null)return `<div class="face ${cls}${c.r?' r':''}">${esc(c.c)}</div>`;
   return `<div class="face ${cls}${c.r?' r':''}" title="${alt}"><img src="cards/${CARDS[i].k}.jpg?v=${IMGV}" alt="${alt}" decoding="async" onerror="imgErr(this)"></div>`;}
@@ -444,20 +458,25 @@ function posLabels(r){if(r.posNames&&r.posNames.length)return r.posNames;const s
 function boardHTML(r){const s=spreadOf(r.spread);const ins=(r.ins||[]).filter(x=>x.c);
   let side='';if(!s.noMind)side+=`<div class="mslot"><span class="no">心</span>${face(r.mind&&r.mind.c?r.mind:{})}<small>心態</small></div>`;
   side+=ins.map(x=>`<div class="mslot ins"><span class="no">插</span>${face(x)}<small>插牌</small></div>`).join('');
-  if(!side)return boardCore(r);
-  return `<div class="bwrap"><div class="side">${side}</div><div class="bmain">${boardCore(r)}</div></div>`}
+
+  const nC=(r.cards||[]).length,W=r.deck!=='len'?(r.lenw?r.lenw.cards:(r.lena?(r.lena.cards||[]).filter(x=>!(x.to>=0&&x.to<nC)):[])).filter(x=>x.c):[];
+  const wr=W.length?`<div class="lnwrow"><small>🔮 雷諾曼補充</small>${W.map(x=>face(x)).join('')}</div>`:'';
+  if(!side)return boardCore(r)+wr;
+  return `<div class="bwrap"><div class="side">${side}</div><div class="bmain">${boardCore(r)}${wr}</div></div>`}
 function boardCore(r){
   const s=spreadOf(r.spread),cards=r.cards||[];
   if(!s.lay){const n=cards.length;if(!n)return '';const per=Math.min(n,5),w=Math.min(17,80/per),rows=Math.ceil(n/per);
     const sl=cards.map((c,i)=>{const col=i%per,row=Math.floor(i/per);return [i+1,(100/(per+1))*(col+1),(100/(rows+1))*(row+1)]});
-    return boardInner(`${per*1.2}/${rows*1.25}`,w,sl,cards);}
-  return boardInner(s.lay[0],s.lay[1],s.lay[2],cards);
+    return boardInner(`${per*1.2}/${rows*1.25}`,w,sl,cards,r);}
+  return boardInner(s.lay[0],s.lay[1],s.lay[2],cards,r);
 }
-function boardInner(ratio,w,slots,cards){const mx=Math.max(0,...cards.map(c=>(c.aux||[]).filter(a=>a.c&&!a.m).length));
-  return `<div class="board" style="aspect-ratio:${ratio}${mx?`;margin-top:${Math.round(w*(0.45+0.2*mx))}%`:''}">`+slots.map(sl=>{const c=cards[sl[0]-1]||{};
+function boardInner(ratio,w,slots,cards,r){const mx=Math.max(0,...cards.map(c=>(c.aux||[]).filter(a=>a.c&&!a.m).length));
+  const LN=r&&r.deck!=='len'&&r.lena?(r.lena.cards||[]).filter(x=>x.c&&x.to>=0&&x.to<cards.length):[];
+  const lnAt=i=>{const a=LN.filter(x=>x.to===i),n=a.length;const fw=n>2?44:62;return a.map((x,j)=>`<div class="lnf" style="left:${50+(j-(n-1)/2)*fw*1.07}%;width:${fw}%">${face(x)}</div>`).join('')};
+  return `<div class="board" style="aspect-ratio:${ratio}${mx?`;margin-top:${Math.round(w*(0.45+0.2*mx))}%`:''}${LN.length?`;margin-bottom:${Math.round(w*1.15)}%`:''}">`+slots.map(sl=>{const c=cards[sl[0]-1]||{};
     const mm=(c.aux||[]).find(a=>a.m&&a.c),ax=(c.aux||[]).filter(a=>a.c&&!a.m);
-    const auxs=(mm?`<div class="auxf mf" style="left:-42%;top:46%">${face(mm)}</div>`:'')+ax.map((a,j)=>`<div class="auxf" style="left:${56+j*14}%;top:${-22-j*10}%">${face(a)}</div>`).join('');
-    return `<div class="slot${sl[3]?' x':''}" style="left:${sl[1]}%;top:${sl[2]}%;width:${w}%"><span class="no">${sl[0]}</span>${face(c)}${auxs}</div>`}).join('')+`</div>`;
+    const auxs=(mm?`<div class="auxf mf" style="left:-72%;top:-2%">${face(mm)}</div>`:'')+ax.map((a,j)=>`<div class="auxf" style="left:${56+j*14}%;top:${-22-j*10}%">${face(a)}</div>`).join('');
+    return `<div class="slot${sl[3]?' x':''}" style="left:${sl[1]}%;top:${sl[2]}%;width:${w}%"><span class="no">${sl[0]}</span>${face(c)}${auxs}${c.h?`<div class="hsf">${hFace(c.h)}</div>`:''}${lnAt(sl[0]-1)}</div>`}).join('')+`</div>`;
 }
 
 /* ===== 狀態 ===== */
@@ -580,11 +599,35 @@ function recHTML(c,ss){
   if(!ss.length)return `<div class="panel note">還沒有${c.self?'占卜':'諮詢'}紀錄。按右上角「＋ 這次占卜」新增。</div>`;
   return `<div class="tl">${ss.map((s,i)=>sessHTML(s,i===0)).join('')}</div>`;
 }
+function aiText(R){const ct=c=>c&&c.c?c.c+(c.r?'（逆位）':''):'（未選）',L=[];
+  L.push(`# ${R.isLen?'雷諾曼':'塔羅'}解讀討論｜${String(R.date||'').replace(/-/g,'/')}｜${R.spread||''}`,'','## 問題',(R.question||'（沒有記問句）')+(R.qtype?`（${R.qtype}）`:''),'','## 牌陣與牌');
+  if(R.mind&&R.mind.c)L.push(`- 心態牌（問問題當下的心態）：${ct(R.mind)}`);
+  (R.cards||[]).forEach((c,i)=>{L.push(`${i+1}. ${R.pos[i]||('第 '+(i+1)+' 張')}：${ct(c)}`);if(c.h)L.push(`   - 心房卡：${c.h}`);(c.aux||[]).filter(a=>a.c).forEach(a=>L.push(`   - ${a.m?'這一疊的心態牌':'輔助牌'}：${ct(a)}`))});
+  (R.ins||[]).filter(x=>x.c).forEach(x=>L.push(`- 插牌：${ct(x)}${x.from&&x.from.length===2?`（從 ${x.from[0]}、${x.from[1]} 推出）`:''}`));
+  const LN=(R.lena&&R.lena.cards||[]).filter(x=>x.c),kw=c=>{const k=typeof lnKw==='function'?lnKw(c):'';return k?`${c}（${k}）`:c};
+  if(LN.length||(R.lena&&R.lena.note)){L.push('','## 雷諾曼（沒有逆位）');const by=new Map();LN.forEach(x=>{const k=x.to>=0?x.to:-1;if(!by.has(k))by.set(k,[]);by.get(k).push(x.c)});
+    by.forEach((a,k)=>L.push(k>=0?`- 補充第 ${k+1} 張「${R.pos[k]||''}」（${ct((R.cards||[])[k])}）：${a.map(kw).join('＋')}`:`- 整題用雷諾曼再問一次：${a.map(kw).join('＋')}`));
+    if(R.lena.note)L.push(`- 我的組合解讀：${R.lena.note}`)}
+  if(R.reading)L.push('','## 我的解讀',R.reading);
+  if(R.react||R.reactNote)L.push('',`## 當下反饋${R.react?'：'+R.react:''}`,R.reactNote||'');
+  if(R.verify||R.verifyNote)L.push('',`## 事後驗證${R.verify?'：'+R.verify:''}`,R.verifyNote||'');
+  L.push('','---','請幫我：',
+   '1. 逐張看牌和它的位置：我的解讀哪裡有牌面圖像或牌義依據、哪裡可能是硬套、有沒有我漏掉的角度。請直接指出，不用只說好。',
+   R.isLen?'2. 看牌與牌之間的關係：核心牌、故事線、鏡射和結束牌怎麼讀，輔助牌補充了什麼。':'2. 看牌與牌之間的關係：心態牌和整體有沒有呼應、輔助牌和插牌補充了什麼、有沒有重複的花色、數字或元素。'
+  );
+  let n=3;if(LN.length)L.push(`${n++}. 雷諾曼：兩兩組合怎麼讀（前一張是主詞，後一張是形容），跟它補充的塔羅是互相印證還是有落差。`);
+  L.push(`${n}. 最後用下面的格式幫我統整：`,'','【解讀統整】','- 核心訊息：','- 各位置重點：','- 給問卜者的建議：','- 我可以加強的解牌技巧：');
+  return L.join('\n')}
+async function aiCopy(t,ok,fail){try{await navigator.clipboard.writeText(t);ok();return}catch(e){}
+  const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let k=false;try{k=document.execCommand('copy')}catch(e){}ta.remove();k?ok():fail()}
+function sAiOf(s){const sp=spreadOf(s.spread),pos=posLabels(s).map(x=>String(x||'').replace(/<[^>]+>/g,''));
+  return {isLen:s.deck==='len',date:s.date,spread:sp.name,question:s.question,qtype:s.qtype,mind:s.mind,cards:s.cards||[],ins:s.ins||[],lena:s.deck!=='len'?s.lena:null,pos,
+    reading:[s.sig?'本次工作指示牌：'+s.sig:'',s.reading,s.questionFix?'問句修正：'+s.questionFix:''].filter(Boolean).join('\n'),react:s.react,reactNote:s.reactNote,verify:s.verify,verifyNote:s.verifyNote}}
 function sessHTML(s,open){
   const sp=spreadOf(s.spread),labels=posLabels(s),cards=s.cards||[];
   const late=s.followDate&&!s.followDone&&s.followDate<=today();
   const me=isSelfS(s);
-  let h=`<details class="ss"${open?' open':''}><summary><div class="h"><span class="d">${fmtD(s.date)}</span>${!s.clientId?`<span class="tag gold">⚡ ${esc(s.guestName||'路人')}</span>`:''}${s.place?`<span class="tag">📍${esc(s.place)}</span>`:''}${s.qtype?`<span class="tag">${esc(s.qtype)}</span>`:''}${s.deck==='len'?'<span class="tag">雷諾曼</span>':''}<span class="tag">${esc(sp.name)}</span>${s.react?`<span class="tag ${s.react==='很有共鳴'?'ok':''}">${esc(s.react)}</span>`:''}${s.verify?`<span class="tag ${s.verify==='應驗'?'ok':s.verify==='沒有應驗'?'warn':'gold'}">${esc(s.verify)}</span>`:''}${(s.follow||s.followDate)&&!s.followDone?`<span class="tag warn">待追蹤${s.followDate?' '+md(s.followDate):''}</span>`:''}</div>
+  let h=`<details class="ss"${open?' open':''}><summary><div class="h"><span class="d">${fmtD(s.date)}</span>${!s.clientId?`<span class="tag gold">⚡ ${esc(s.guestName||'路人')}</span>`:''}${s.place?`<span class="tag">📍${esc(s.place)}</span>`:''}${s.qtype?`<span class="tag">${esc(s.qtype)}</span>`:''}${s.deck==='len'?'<span class="tag">雷諾曼</span>':''}${s.lena&&s.deck!=='len'?'<span class="tag">＋雷諾曼</span>':''}<span class="tag">${esc(sp.name)}</span>${s.react?`<span class="tag ${s.react==='很有共鳴'?'ok':''}">${esc(s.react)}</span>`:''}${s.verify?`<span class="tag ${s.verify==='應驗'?'ok':s.verify==='沒有應驗'?'warn':'gold'}">${esc(s.verify)}</span>`:''}${(s.follow||s.followDate)&&!s.followDone?`<span class="tag warn">待追蹤${s.followDate?' '+md(s.followDate):''}</span>`:''}</div>
   <div class="q">${s.question?'「'+esc(s.question)+'」':'<span style="color:var(--muted)">（沒有記問句）</span>'}</div>
   <div class="mini">${cards.filter(c=>c.c).map(c=>face(c)).join('')}</div></summary><div class="bd">`;
   if(s.questionFix)h+=`<div><div class="lbl">✏️ 問句修正</div><div class="box">${esc(s.questionFix)}</div></div>`;
@@ -592,14 +635,15 @@ function sessHTML(s,open){
   if(s.mind&&s.mind.c)h+=`<div class="hint">心態牌：${cname(s.mind)}</div>`;
   if((s.ins||[]).some(x=>x.c))h+=`<div class="hint">插牌：${s.ins.filter(x=>x.c).map(insTxt).join('、')}</div>`;
   if(cards.some(c=>c.c)||(s.mind&&s.mind.c)||(s.ins||[]).some(x=>x.c))h+=`<div>${boardHTML(s)}</div>`;
-  h+=`<ul class="plist">${cards.map((c,i)=>`<li><span class="pn">${i+1}</span>${face(c)}<div class="pt">${cname(c)}<small>${esc(labels[i]||'')}</small>${(c.aux||[]).filter(a=>a.c).length?`<div class="aux">${c.aux.filter(a=>a.c).map(a=>`<span>${face(a)}${a.m?'心態':'輔助'}：${cname(a)}</span>`).join('')}</div>`:''}</div></li>`).join('')}</ul>`;
+  h+=`<ul class="plist">${cards.map((c,i)=>`<li><span class="pn">${i+1}</span>${face(c)}<div class="pt">${cname(c)}<small>${esc(labels[i]||'')}</small>${c.h?`<div class="aux"><span>${hFace(c.h)}🏠 心房卡：${esc(c.h)}</span></div>`:''}${(c.aux||[]).filter(a=>a.c).length?`<div class="aux">${c.aux.filter(a=>a.c).map(a=>`<span>${face(a)}${a.m?'心態':'輔助'}：${cname(a)}</span>`).join('')}</div>`:''}</div></li>`).join('')}</ul>`;
+  if(s.lena&&s.deck!=='len'&&((s.lena.cards||[]).length||s.lena.note))h+=`<div><div class="lbl">🔮 雷諾曼輔助${(s.lena.cards||[]).length?'：'+s.lena.cards.map(x=>esc(x.c)).join('＋'):''}</div>${(s.lena.cards||[]).length?`<ul class="plist">${s.lena.cards.map(x=>`<li>${face(x)}<div class="pt">${esc(x.c)}<small>${esc(lnKw(x.c))}・${x.to>=0?'補充 '+esc(lnaPos(s,x.to,labels)):'整題再問一次'}</small></div></li>`).join('')}</ul>`:''}${s.lena.note?`<div class="box">${esc(s.lena.note)}</div>`:''}</div>`;
   if(s.photos&&s.photos.length)h+=`<div><div class="lbl">牌面照片</div><div class="photos">${s.photos.map(p=>`<a href="/_blob/${esc(p)}" target="_blank" rel="noopener"><img src="/_blob/${esc(p)}" alt="牌面照片" loading="lazy"></a>`).join('')}</div></div>`;
   if(s.reading)h+=`<div><div class="lbl">解讀筆記</div><div class="box">${esc(s.reading)}</div></div>`;
   if(s.react||s.reactNote)h+=`<div><div class="lbl">${me?'當下感受':'當下反饋'}${s.react?'：'+esc(s.react):''}</div>${s.reactNote?`<div class="box">${esc(s.reactNote)}</div>`:''}</div>`;
   if(s.verify||s.verifyNote)h+=`<div><div class="lbl">事後驗證${s.verify?'：'+esc(s.verify):''}</div>${s.verifyNote?`<div class="box">${esc(s.verifyNote)}</div>`:''}</div>`;
   if(s.follow||s.followDate)h+=`<div><div class="lbl">備註／下次追蹤${s.followDate?'（'+fmtD(s.followDate)+'）':''}${s.followDone?' ✅ 已追蹤':''}</div>${s.follow?`<div class="box">${esc(s.follow)}</div>`:''}</div>`;
   if(s.fee||s.feeN)h+=`<div class="hint">收費：${feeTxt(s)}${s.fee?'$'+(+s.fee).toLocaleString():''}</div>`;
-  h+=`<div class="row">${(s.follow||s.followDate)&&!s.followDone?`<button class="btn sm" data-done="${s.id}">標記已追蹤</button>`:''}<button class="btn sm" data-edits="${s.id}">編輯／補反饋</button>${!s.clientId?`<button class="btn sm" data-conv="${s.id}">轉成個案</button>`:''}<button class="btn sm ghost" data-dels="${s.id}">刪除</button></div><div data-confirm="${s.id}"></div></div></details>`;
+  h+=`<div class="row">${(s.follow||s.followDate)&&!s.followDone?`<button class="btn sm" data-done="${s.id}">標記已追蹤</button>`:''}<button class="btn sm" data-edits="${s.id}">編輯／補反饋</button><button class="btn sm ghost" data-ai="${s.id}">🤖 複製給 AI 討論</button>${!s.clientId?`<button class="btn sm" data-conv="${s.id}">轉成個案</button>`:''}<button class="btn sm ghost" data-dels="${s.id}">刪除</button></div><div data-confirm="${s.id}"></div></div></details>`;
   return h;
 }
 function numHTML(c){
@@ -635,6 +679,7 @@ document.addEventListener('click',async e=>{
   if(t.dataset.delpok){t.disabled=true;try{await col('publics').doc(t.dataset.delpok).delete();toast('已刪除')}catch(err){toast('刪除失敗');t.disabled=false}return}
   if(t.dataset.conv){const s=SESS.find(x=>x.id===t.dataset.conv);if(s)openClientForm(null,{convert:s.id,name:s.guestName||''});return}
   if(t.id==='unarch'){t.disabled=true;try{await col('clients').doc(CUR).update({archived:false});toast('已恢復')}catch(err){toast('儲存失敗');t.disabled=false}return}
+  if(t.dataset.ai){const s=SESS.find(x=>x.id===t.dataset.ai);if(!s)return;const txt=aiText(sAiOf(s)),box=document.querySelector(`[data-confirm="${s.id}"]`);aiCopy(txt,()=>toast('已複製！貼給 AI 討論'),()=>{if(!box)return;box.innerHTML='<p class="hint">這台裝置不讓我自動複製，請長按下面全選、複製：</p><textarea rows="6" readonly style="width:100%"></textarea>';const x=box.querySelector('textarea');x.value=txt;x.focus();x.select()});return}
   if(t.dataset.edits){const s=SESS.find(x=>x.id===t.dataset.edits);if(s)openSessForm(clientForS(s),s);return}
   if(t.dataset.done){t.disabled=true;try{await col('sessions').doc(t.dataset.done).update({followDone:true});toast('已標記追蹤完成')}catch(err){toast('儲存失敗，請再試一次');t.disabled=false}return}
   if(t.dataset.dels){const box=document.querySelector(`[data-confirm="${t.dataset.dels}"]`);box.innerHTML=`<div class="confirm">確定刪除這筆紀錄？<button class="btn sm danger" data-delok="${t.dataset.dels}">刪除</button><button class="btn sm ghost" data-delno="${t.dataset.dels}">取消</button></div>`;return}
@@ -707,8 +752,8 @@ let F=null;
 function spreadOptions(cur,deck){return SPREADS.filter(p=>(!p.hidden||p.id===cur)&&(p.id==='self'||(p.deck==='len')===(deck==='len'))).map(p=>`<option value="${p.id}"${p.id===cur?' selected':''}>${esc(p.name)}${p.count?'（'+p.count+'）':''}</option>`).join('')}
 function drawSectionHTML(){return `<div class="panel fs">
     <div class="f"><label class="l">牌卡</label><div class="deckb" id="sDeck"><button type="button" data-deck="tarot" aria-pressed="${F.deck!=='len'}">🃏 塔羅</button><button type="button" data-deck="len" aria-pressed="${F.deck==='len'}">🔮 雷諾曼</button></div>
-      <button type="button" class="btn sm ghost" id="lnPasteB" style="align-self:flex-start;margin-top:6px">📋 貼上雷諾曼紀錄</button>
-      <div id="lnPaste" hidden style="margin-top:6px"><textarea id="lnTxt" rows="4" placeholder="在雷諾曼手冊按「複製到個案簿」，再長按這裡貼上"></textarea><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm pri" id="lnGo">匯入</button><button type="button" class="btn sm ghost" id="lnNo">取消</button></div><p class="hint" id="lnMsg"></p></div></div>
+      <button type="button" class="btn sm ghost" id="lnPasteB" style="align-self:flex-start;margin-top:6px">📋 貼上${F.deck==='len'?'雷諾曼':'塔羅'}紀錄</button>
+      <div id="lnPaste" hidden style="margin-top:6px"><textarea id="lnTxt" rows="4" placeholder="在${F.deck==='len'?'雷諾曼':'塔羅'}手冊按「複製到個案簿」，再長按這裡貼上"></textarea><div class="row" style="gap:6px;margin-top:6px"><button type="button" class="btn sm pri" id="lnGo">匯入</button><button type="button" class="btn sm ghost" id="lnNo">取消</button></div><p class="hint" id="lnMsg"></p></div></div>
     <div class="f"><label class="l" for="sSpread">牌陣</label><select id="sSpread">${spreadOptions(F.spread,F.deck)}</select><div id="spNote"></div><div id="sigBox"></div><div id="lenTech"></div></div>
     <div id="liveBox" class="live"></div>
     <div id="mindBox"></div>
@@ -717,14 +762,20 @@ function drawSectionHTML(){return `<div class="panel fs">
   <div class="panel fs" id="insPanel"${F.deck==='len'?' hidden':''}>
     <h3>插牌</h3><p class="hint" style="margin-top:-6px">從牌面推出的隱藏訊息，例如有寶劍三和寶劍五，中間的寶劍四就是插牌。左右兩張都正位，插牌才是正位；只要有一張逆位，插牌就是逆位。</p>
     <div id="insBox" class="fs"></div>
+  </div>
+  <div class="panel fs" id="lnAPanel"${F.deck==='len'?' hidden':''}>
+    <div class="lnatop"><label class="ck"><input id="lnAOn" type="checkbox"${F.lena?' checked':''}> 🔮 雷諾曼輔助（補充單一位置）</label><label class="ck"><input id="lnWOn" type="checkbox"${F.lenw?' checked':''}> 雷諾曼補充（整題再問一次）</label></div><p class="hint" style="margin:0">兩種擇一：補充單一位置，或整題用雷諾曼再問一次。</p>
+    <div id="lnABox" class="fs"></div>
   </div>`}
-function bindDrawSection(){if(isDesk()&&$('sLeft'))$('sLeft').appendChild($('liveBox'));$('sDeck').onclick=e=>{const b=e.target.closest('[data-deck]');if(!b)return;const d=b.dataset.deck==='len'?'len':'';if((F.deck||'')===d)return;const had=F.cards.some(c=>c.c)||(F.mind&&F.mind.c);if(had&&b.dataset.ok!=='1'){$('sDeck').querySelectorAll('button').forEach(x=>delete x.dataset.ok);b.dataset.ok='1';toast('換牌卡會清掉已選的牌，再按一次確認');return}F.deck=d||undefined;if(!d)delete F.deck;delete F.lenCore;F.spread=d?'len2':'time';F.cards=[];F.labels=[];F.mind={c:'',r:false};F.ins=[];$('sSpread').innerHTML=spreadOptions(F.spread,F.deck);$('sDeck').querySelectorAll('button').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.deck===(d||'tarot'));delete x.dataset.ok});$('insPanel').hidden=!!d;fitCards();drawPos()};$('sSpread').onchange=()=>{F.spread=$('sSpread').value;fitCards();drawPos()};
+function bindDrawSection(){if(isDesk()&&$('sLeft'))$('sLeft').appendChild($('liveBox'));$('sDeck').onclick=e=>{const b=e.target.closest('[data-deck]');if(!b)return;const d=b.dataset.deck==='len'?'len':'';if((F.deck||'')===d)return;const had=F.cards.some(c=>c.c)||(F.mind&&F.mind.c);if(had&&b.dataset.ok!=='1'){$('sDeck').querySelectorAll('button').forEach(x=>delete x.dataset.ok);b.dataset.ok='1';toast('換牌卡會清掉已選的牌，再按一次確認');return}F.deck=d||undefined;if(!d)delete F.deck;delete F.lenCore;F.spread=d?'len2':'time';F.cards=[];F.labels=[];F.mind={c:'',r:false};F.ins=[];$('sSpread').innerHTML=spreadOptions(F.spread,F.deck);$('sDeck').querySelectorAll('button').forEach(x=>{x.setAttribute('aria-pressed',x.dataset.deck===(d||'tarot'));delete x.dataset.ok});$('insPanel').hidden=!!d;$('lnAPanel').hidden=!!d;pasteLbl();fitCards();drawPos()};$('sSpread').onchange=()=>{F.spread=$('sSpread').value;fitCards();drawPos()};
   $('lnPasteB').onclick=()=>{$('lnPaste').hidden=!$('lnPaste').hidden;if(!$('lnPaste').hidden)$('lnTxt').focus()};
   $('lnNo').onclick=()=>{$('lnPaste').hidden=true;$('lnTxt').value='';$('lnMsg').textContent=''};
-  $('lnGo').onclick=()=>{const b=$('lnGo'),t=$('lnTxt').value,i=t.lastIndexOf('#LN');let J=null;try{J=JSON.parse(t.slice(i+3).trim())}catch(e){}
-    if(i<0||!J||!Array.isArray(J.cards)){$('lnMsg').textContent='讀不到紀錄，請確認是從雷諾曼手冊按「複製到個案簿」複製的完整文字。';return}
+  $('lnGo').onclick=()=>{const b=$('lnGo'),t=$('lnTxt').value,iL=t.lastIndexOf('#LN'),iT=t.lastIndexOf('#TR'),isT=iT>iL,i=isT?iT:iL;let J=null;try{J=JSON.parse(t.slice(i+3).trim())}catch(e){}
+    const want=F.deck==='len'?'雷諾曼':'塔羅';
+    if(i<0||!J||!Array.isArray(J.cards)){$('lnMsg').textContent=`讀不到紀錄，請確認是從${want}手冊按「複製到個案簿」複製的完整文字。`;return}
+    if(isT!==(F.deck!=='len')){$('lnMsg').textContent=isT?'這是塔羅紀錄：請先把上面的牌卡切到「🃏 塔羅」，再貼上。':'這是雷諾曼紀錄：請先把上面的牌卡切到「🔮 雷諾曼」，再貼上。';return}
     if(F.cards.some(c=>c.c)&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='確定取代';$('lnMsg').textContent='這會取代目前選的牌，再按一次確認。';return}
-    lnApply(J);$('lnPaste').hidden=true;$('lnTxt').value='';$('lnMsg').textContent='';b.textContent='匯入';delete b.dataset.ok;toast('已匯入雷諾曼紀錄')};
+    (isT?trApply:lnApply)(J);$('lnPaste').hidden=true;$('lnTxt').value='';$('lnMsg').textContent='';b.textContent='匯入';delete b.dataset.ok;toast(isT?'已匯入塔羅紀錄':'已匯入雷諾曼紀錄')};
   drawPos()}
 const WSOPT=[['14 狐狸','法國學派'],['32 月亮','荷蘭學派'],['35 船錨','德國學派']],WSC={len3:1,len5:2,len9:4};
 let FC=null,SIGED=false;
@@ -738,7 +789,24 @@ function lnApply(J){const ok=c=>LENSET.has(c)?c:'',ids=['len2','len3','len5','le
   setv('sDate',J.date,true);setv('sQ',J.question);setv('sPlace',J.place);
   if(J.qtype&&$('sType')&&[...$('sType').options].some(o=>o.value===J.qtype))$('sType').value=J.qtype;
   if(J.reading&&$('sRead')){const r=$('sRead');if(!r.value.includes(J.reading))r.value=r.value.trim()?r.value.trim()+'\n\n'+J.reading:J.reading}
-  $('sSpread').innerHTML=spreadOptions(F.spread,F.deck);$('sDeck').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.deck==='len'));$('insPanel').hidden=true;
+  $('sSpread').innerHTML=spreadOptions(F.spread,F.deck);$('sDeck').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.deck==='len'));$('insPanel').hidden=true;$('lnAPanel').hidden=true;pasteLbl();
+  fitCards();drawPos()}
+function pasteLbl(){const w=F.deck==='len'?'雷諾曼':'塔羅',b=$('lnPasteB'),t=$('lnTxt');if(b)b.textContent=`📋 貼上${w}紀錄`;if(t)t.placeholder=`在${w}手冊按「複製到個案簿」，再長按這裡貼上`;if($('lnMsg'))$('lnMsg').textContent=''}
+const TRSET=new Set(CARDS.filter(c=>c.s!=='len').map(c=>c.n));
+function trApply(J){const ok=c=>TRSET.has(c)?c:'',okL=c=>LENSET.has(c)?c:'';
+  delete F.deck;delete F.lenCore;delete F.sig;F.spread=SPREADS.some(p=>p.id===J.spread)?J.spread:'self';
+  F.cards=(J.cards||[]).map(c=>({c:ok(c.c),r:!!c.r,...(c.h?{h:c.h}:{}),aux:(c.aux||[]).map(a=>a.m?{c:ok(a.c),r:!!a.r,m:true}:{c:ok(a.c),r:!!a.r})}));
+  F.labels=F.spread==='self'?(J.labels||[]).slice():[];F.mind=J.mind&&J.mind.c?{c:ok(J.mind.c),r:!!J.mind.r}:{c:'',r:false};
+  F.ins=(J.ins||[]).filter(x=>ok(x.c)).map(x=>({c:x.c,r:!!x.r,from:x.from||[],fromR:x.fromR||null,auto:!!x.auto}));
+  delete F.lena;delete F.lenw;delete F._lenaOff;delete F._lenwOff;F.lnote='';
+  if(J.lena&&(J.lena.cards||[]).length){F.lena={cards:J.lena.cards.filter(x=>okL(x.c)).map(x=>({c:x.c,to:x.to})),note:J.lena.note||''};lnaRegroup(F)}else if(J.lena&&J.lena.note)F.lnote=J.lena.note;
+  const setv=(id,v,force)=>{const el=$(id);if(el&&v&&(force||!el.value.trim()))el.value=v};
+  setv('sDate',J.date,true);setv('sQ',J.question);setv('sPlace',J.place);
+  if(J.qtype&&$('sType')&&[...$('sType').options].some(o=>o.value===J.qtype))$('sType').value=J.qtype;
+  if(J.reaction&&REACT.includes(J.reaction)&&$('sReact')){F.react=J.reaction;$('sReact').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===F.react))}
+  if(J.reading&&$('sRead')){const r=$('sRead');if(!r.value.includes(J.reading))r.value=r.value.trim()?r.value.trim()+'\n\n'+J.reading:J.reading}
+  $('sSpread').innerHTML=spreadOptions(F.spread,F.deck);$('sDeck').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.deck==='tarot'));$('insPanel').hidden=false;$('lnAPanel').hidden=false;
+  if($('lnAOn'))$('lnAOn').checked=!!F.lena;if($('lnWOn'))$('lnWOn').checked=!!F.lenw;pasteLbl();
   fitCards();drawPos()}
 function lenTechHTML(){if(F.deck!=='len')return '';const id=F.spread,L='ABCDEFGHI',n=i=>{const c=F.cards[i];return c&&c.c?L[i]+' '+c.c.replace(/^\d+\s*/,''):L[i]};
   const g=a=>a.map(n).join('＋'),row=(t,x)=>`<p><b>${t}</b>：${x}</p>`;let h='',top='';
@@ -769,18 +837,45 @@ function drawSig(){const el=$('sigBox');if(!el)return;if(F.deck!=='len'){el.inne
   if($('sigOff'))$('sigOff').onclick=()=>{const w2=WSC[F.spread];if(w2!=null&&F.cards[w2]&&F.cards[w2].c===F.sig)F.cards[w2].c='';delete F.sig;drawPos()};
   if(F.sig&&w!=null){const p=sheet.querySelector(`#posBox .pick[data-i="${w}"]:not([data-a])`);if(p){const sl=p.querySelector('select');if(sl)sl.disabled=true}}}
 function drawLenTech(){if(sigFix()){drawPos();return}drawSig();const el=$('lenTech');if(!el)return;el.innerHTML=lenTechHTML();const s=$('lenCore');if(s&&F.sig)s.hidden=true;if(s)s.onclick=e=>{const b=e.target.closest('button');if(!b)return;F.lenCore=+b.dataset.v;drawLenTech()}}
+const LNKW={"1": "消息、移動、訪客", "2": "機會、幸運、投機", "3": "移動、貿易、旅行", "4": "家庭、穩定、房地產", "5": "健康、醫療、成長", "6": "模糊、混亂、暫時", "7": "欺騙、背叛、複雜", "8": "死亡、結束、悲傷", "9": "滿足、禮物、多樣化", "10": "收割、危險、傷害", "11": "爭執、暴力、性", "12": "溝通、焦慮、不安", "13": "小孩、純真、好奇心", "14": "謊言、狡猾、機智聰明", "15": "力量、權力、資源", "16": "指引、希望、實現", "17": "移動、轉變、懷孕", "18": "朋友、忠誠、守護", "19": "權威、孤立、隔離", "20": "社交、聚會、公眾領域", "21": "障礙、阻礙、延宕", "22": "選擇、多重、選項", "23": "損失、竊取、侵蝕", "24": "愛情、開心、喜悅", "25": "婚姻、循環、合約", "26": "書本、知識、秘密", "27": "訊息、文件、書信溝通", "28": "男性、陽剛面、指示牌", "29": "女性、陰柔面、指示牌", "30": "純潔、成熟、年長", "31": "成功、勝利、自信", "32": "名譽、大眾形象、情緒", "33": "開啟、關鍵、解答", "34": "金錢、財富、豐盛", "35": "穩定、穩固、長久", "36": "痛苦、折磨、負擔"};
+const lnKw=n=>LNKW[parseInt(n)]||'';
+function lnaBlank(n){return {cards:Array.from({length:n||2},()=>({c:'',to:0,g:0})),note:''}}
+function lnaPos(o,to,labels){return to>=0&&to<(o.cards||[]).length?(to+1)+' '+(labels[to]||'').replace(/（.*$/,''):'整個牌陣'}
+function lnaTaken(g){return new Set(F.lena?F.lena.cards.filter(x=>x.g!==g&&x.to>=0).map(x=>x.to):[])}
+function lnaPosOpt(v,g){const sp=spreadOf(F.spread),labels=sp.id==='self'?F.labels:(F.posNames&&F.posNames.length&&sp.hidden?F.posNames:sp.pos),tk=lnaTaken(g);
+  return F.cards.map((c,i)=>{const t=(labels[i]||'').replace(/（.*$/,''),dis=tk.has(i)&&v!==i;return `<option value="${i}"${v===i?' selected':''}${dis?' disabled':''}>${i+1}${t?' '+esc(t.length>14?t.slice(0,14)+'…':t):''}${c.c?'（'+esc(c.c)+(c.r?'逆':'')+'）':''}${dis?'・已補充':''}</option>`}).join('')}
+const lnwN=()=>{let n=3;try{n=+localStorage.getItem('cbLnWn')||3}catch(e){}return [2,3,5].includes(n)?n:3};
+const lnwBlank=()=>({cards:Array.from({length:lnwN()},()=>({c:''}))});
+function lnGroups(L){const G=new Map();L.forEach((x,i)=>{if(x.g==null)x.g=Math.floor(i/2);if(!G.has(x.g))G.set(x.g,[]);G.get(x.g).push(i)});return G}
+function lnaPosSync(){if(!F||!F.lena)return;sheet.querySelectorAll('[data-lato]').forEach(sl=>{const g=+sl.dataset.lato,x=F.lena.cards.find(y=>y.g===g);if(x)sl.innerHTML=lnaPosOpt(x.to,g)})}
+function lnaRegroup(o){if(!o.lena||!Array.isArray(o.lena.cards))return;o.lnote=o.lena.note||'';const W=o.lena.cards.filter(x=>!(x.to>=0)&&x.c);if(W.length)o.lenw={cards:W.map(x=>({c:x.c}))};
+  const order=[],by=new Map();o.lena.cards.filter(x=>x.to>=0).forEach(x=>{if(!by.has(x.to)){by.set(x.to,[]);order.push(x.to)}by.get(x.to).push(x.c)});
+  const out=[];let g=0;order.forEach(k=>{const a=by.get(k).slice(0,3);if(a.length<2)a.push('');a.forEach(c=>out.push({c,to:k,g}));g++});if(out.length)o.lena.cards=out;else delete o.lena}
+function drawLnA(){const el=$('lnABox');if(!el)return;if(F.deck==='len'||(!F.lena&&!F.lenw)){el.innerHTML='';return}
+  let h='';
+  if(F.lena){const L=F.lena.cards,G=lnGroups(L),free=F.cards.some((_,i)=>!lnaTaken(-999).has(i));
+    const one=(j,k)=>{const x=L[j];return `<div class="lnone">${picker(x,`data-la="${j}"`,true)}<small>${x.c?esc(lnKw(x.c)):'&nbsp;'}${k===2?` <button type="button" class="x" data-rm3="${j}" aria-label="移除第三張">✕</button>`:''}</small></div>`};
+    h+=`<p class="hint" style="margin:0">先選要補充哪個位置，再選雷諾曼（沒有逆位）。每個位置只補充一次，兩張，需要時可以加到三張。牌面會把它們排在那張牌下面。</p>`+[...G.entries()].map(([g,ix])=>`<div class="auxrow lngrp"><div class="row" style="gap:6px;align-items:center"><span class="t">補充</span><select data-lato="${g}" style="flex:1;min-width:0">${lnaPosOpt(L[ix[0]].to,g)}</select>${G.size>1?`<button type="button" class="x" data-rmla="${g}" aria-label="移除這組雷諾曼">✕</button>`:''}</div><div class="lnpair">${ix.map((j,k)=>one(j,k)).join('')}</div>${ix.length<3?`<button type="button" class="btn sm ghost" data-add3="${g}" style="align-self:flex-start;margin-top:4px">＋ 第三張</button>`:''}</div>`).join('')
+      +(free?`<button type="button" class="btn sm ghost" id="addLa" style="align-self:flex-start">＋ 再補充一個位置</button>`:'<p class="hint" style="margin:0">每個位置都補充過了。</p>')}
+  if(F.lenw){const W=F.lenw.cards;
+    h+=`<div class="auxrow lngrp"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="t">整題用雷諾曼再問一次，抽</span><span class="lnwn">${[2,3,5].map(k=>`<button type="button" class="btn sm${W.length===k?' pri':' ghost'}" data-lwn="${k}">${k} 張</button>`).join('')}</span></div><p class="hint" style="margin:2px 0 0">牌面會排在這個牌陣的下方。</p><div class="lnpair">${W.map((x,j)=>`<div class="lnone">${picker(x,`data-lw="${j}"`,true)}<small>${x.c?esc(lnKw(x.c)):'&nbsp;'}</small></div>`).join('')}</div></div>`}
+  h+=`<div class="f"><label class="l" for="lnANote">雷諾曼組合解讀</label><textarea id="lnANote" placeholder="例：月亮下面是小鳥＋房子 → 家裡的消息讓人不安">${esc(F.lnote||'')}</textarea></div>`;
+  el.innerHTML=h;refreshOpts()}
 function blankDraw(spread){return {spread:spread||'time',cards:[],labels:[],mind:{c:'',r:false},ins:[]}}
 function normDraw(o){if(!o.mind)o.mind={c:'',r:false};if(!o.labels)o.labels=[];if(!o.ins)o.ins=[];if(!o.cards)o.cards=[];return o}
 function cleanDraw(o){const sp=spreadOf(o.spread);
-  o.cards=o.cards.map(c=>({c:c.c,r:!!c.r,aux:(c.aux||[]).filter(a=>a.c).map(a=>a.m?{c:a.c,r:!!a.r,m:true}:{c:a.c,r:!!a.r})}));
+  o.cards=o.cards.map(c=>({c:c.c,r:!!c.r,...(c.h&&o.spread==='yuan'&&o.deck!=='len'?{h:c.h}:{}),aux:(c.aux||[]).filter(a=>a.c).map(a=>a.m?{c:a.c,r:!!a.r,m:true}:{c:a.c,r:!!a.r})}));
   if(sp.id!=='self')o.labels=[];
   o.ins=(o.ins||[]).filter(x=>x.c).map(x=>{insOrient(o,x);return {c:x.c,r:!!x.r,from:x.from||[],fromR:x.fromR||null,auto:!!x.auto}});
   o.posNames=sp.id==='self'?o.labels.map((l,i)=>l||('第 '+(i+1)+' 張')):(o.posNames&&o.posNames.length&&sp.hidden?o.posNames:sp.pos.slice());
-  delete o._excl;return o}
+  {const n=o.cards.length,P=o.deck!=='len'&&o.lena?(o.lena.cards||[]).filter(x=>x.c&&x.to>=0&&x.to<n).map(x=>({c:x.c,to:x.to})):[],W=o.deck!=='len'&&o.lenw?(o.lenw.cards||[]).filter(x=>x.c).map(x=>({c:x.c,to:-1})):[],nt=o.deck!=='len'&&(o.lena||o.lenw)?(o.lnote||'').trim():'';
+    if(P.length||W.length||nt)o.lena={cards:P.concat(W),note:nt};else delete o.lena}
+  delete o.lenw;delete o.lnote;delete o._lnAsk;delete o._lenwOff;delete o._lenaOff;delete o._excl;return o}
 function openSessForm(c,s,opts){
   if(!c)return;FC=c;SIGED=false;const isNew=!s;opts=opts||{};const me=!!c.self,qk=!!c.quick;
   F=s?JSON.parse(JSON.stringify(s)):Object.assign(blankDraw(opts.spread),{id:uid(),clientId:c.id||'',kind:me?'self':qk?'quick':'client',date:today(),photos:[],place:me?'':(SET.places||[])[0]||''});
-  normDraw(F);if(!F.photos)F.photos=[];
+  normDraw(F);if(!F.photos)F.photos=[];lnaRegroup(F);
+  if(isNew&&F.deck!=='len'){let on='';try{on=localStorage.getItem('cbLnA')}catch(e){}if(on==='1')F.lena=lnaBlank(2);let w='';try{w=localStorage.getItem('cbLnW')}catch(e){}if(w==='1'&&!F.lena)F.lenw=lnwBlank()}
   fitCards();
   const RL=me?SELFR:REACT;
   const sel=(id,arr,v,ph)=>`<select id="${id}"><option value="">${ph}</option>${arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
@@ -848,11 +943,13 @@ function drawPos(){
   $('mindBox').innerHTML=sp.perMind?'<p class="hint">每一疊各抽一張元素牌和一張心態牌，心態牌放在每個位置下面的「這一疊的心態牌」。</p>':sp.noMind?(F.deck==='len'?'<p class="hint">雷諾曼不抽心態牌，也不看逆位；看不懂某一張時，可以在那張牌下面加兩張輔助牌。</p>':'<p class="hint">這個牌陣不抽心態牌。</p>'):`<div class="pos"><div class="ph2"><b>◎</b><span>心態牌（問問題當下的心態，可不填）</span></div>${picker(F.mind,'data-m="1"')}</div>`;
   let h=F.cards.map((c,i)=>`<div class="pos" data-i="${i}"><div class="ph2"><b>${i+1}</b>${self?`<input data-lbl="${i}" value="${esc(labels[i]||'')}" placeholder="這個位置代表什麼">`:`<span>${esc(labels[i]||'')}${sp.tips&&sp.tips[i]?`<small class="tip">💡 馬蹄鐵：${esc(sp.tips[i])}</small>`:''}</span>`}${self&&F.cards.length>1?`<button type="button" class="x" data-rmpos="${i}" aria-label="移除位置">✕</button>`:''}</div>
     ${picker(c,`data-i="${i}"`)}
+    ${F.spread==='yuan'&&F.deck!=='len'?`<div class="hrow"><span class="t">🏠 心房卡</span>${hFace(c.h)}<select data-hc="${i}">${hOpts(c.h||'')}</select><button type="button" class="btn sm ghost" data-hdraw="${i}" aria-label="幫第 ${i+1} 個位置抽一張心房卡">🎲 抽</button></div>`:''}
     ${(c.aux||[]).map((a,j)=>a.m?`<div class="auxrow mrow"><div class="row"><span class="t">◎ 這一疊的心態牌</span></div>${picker(a,`data-i="${i}" data-a="${j}"`)}</div>`:`<div class="auxrow"><div class="row" style="justify-content:space-between"><span class="t">輔助牌 ${(c.aux||[]).slice(0,j).filter(x=>!x.m).length+1}</span><button type="button" class="x" data-rmaux="${i}-${j}" aria-label="移除輔助牌">✕</button></div>${picker(a,`data-i="${i}" data-a="${j}"`)}</div>`).join('')}
     ${F.deck==='len'&&(c.aux||[]).filter(a=>!a.m).length>=2?'':`<button type="button" class="btn sm ghost" data-addaux="${i}" style="align-self:flex-start">${F.deck==='len'?'＋ 輔助牌（抽兩張，雙牌組補充這張）':'＋ 輔助牌'}</button>`}</div>`).join('');
+  if(F.spread==='yuan'&&F.deck!=='len')h=`<div class="row" style="gap:6px;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-hdraw="all">🎲 幫還沒抽的位置抽心房卡</button>${F.cards.some(c=>c.h)?'<button type="button" class="btn sm ghost" data-hdraw="clear">清掉全部心房卡</button>':''}</div>`+h;
   if(self)h+=`<button type="button" class="btn sm" id="addPos" style="align-self:flex-start">＋ 新增位置</button>`;
   $('posBox').innerHTML=h;
-  drawIns();
+  drawLnA();drawIns();
 }
 function insInfo(x){if(x.auto&&x.from&&x.from.length===2)return `<span class="from">從 ${esc(x.from[0])}${x.fromR?(x.fromR[0]?'（逆）':'（正）'):''}、${esc(x.from[1])}${x.fromR?(x.fromR[1]?'（逆）':'（正）'):''} 推出 → 自動判斷為<b class="insr">${x.r?'逆位':'正位'}</b></span>`;return '<span class="from">手動加入，正逆位自己選</span>'}
 function drawIns(){const el=$('insBox');if(!el)return;
@@ -861,10 +958,10 @@ function drawIns(){const el=$('insBox');if(!el)return;
   h+=`<div id="suggBox"></div><button type="button" class="btn sm ghost" id="addIns" style="align-self:flex-start">＋ 手動加插牌</button>`;
   el.innerHTML=h;refreshOpts();drawLive();}
 function drawSugg(){const el=$('suggBox');if(!el)return;const s=insSuggest(F);el.innerHTML=s.length?`<div class="hint" style="margin-bottom:4px">可能的插牌（點一下加入）：</div><div class="sugg">${s.map((x,i)=>`<button type="button" data-sugg="${i}">＋ ${esc(x.c)}${x.r?'（逆）':'（正）'}<small style="color:var(--muted)">（${esc(x.from[0])}、${esc(x.from[1])}）</small></button>`).join('')}</div>`:''}
-function usedCards(){const u=[];if(!spreadOf(F.spread).noMind&&F.mind)u.push(F.mind.c);F.cards.forEach(c=>{u.push(c.c);(c.aux||[]).forEach(a=>u.push(a.c))});(F.ins||[]).forEach(x=>u.push(x.c));(F._excl||[]).forEach(x=>u.push(x));return new Set(u.filter(Boolean))}
-function refreshOpts(){const used=usedCards();sheet.querySelectorAll('.pick').forEach(p=>{const tg=target(p);if(!tg)return;const own=tg.c||'';const sel=p.querySelector('select');let g='',h='<option value="">— 選牌 —</option>';CARDS.forEach(c=>{if((c.s==='len')!==(F.deck==='len'))return;if(used.has(c.n)&&c.n!==own)return;if(c.s!==g){if(g)h+='</optgroup>';h+=`<optgroup label="${SUITN[c.s]}">`;g=c.s}h+=`<option>${esc(c.n)}</option>`});sel.innerHTML=h+'</optgroup>';sel.value=own})}
+function usedCards(){const u=[];if(!spreadOf(F.spread).noMind&&F.mind)u.push(F.mind.c);F.cards.forEach(c=>{u.push(c.c);(c.aux||[]).forEach(a=>u.push(a.c))});(F.ins||[]).forEach(x=>u.push(x.c));(F.deck!=='len'?[].concat(F.lena?F.lena.cards:[],F.lenw?F.lenw.cards:[]):[]).forEach(x=>u.push(x.c));(F._excl||[]).forEach(x=>u.push(x));return new Set(u.filter(Boolean))}
+function refreshOpts(){const used=usedCards();sheet.querySelectorAll('.pick').forEach(p=>{const tg=target(p);if(!tg)return;const own=tg.c||'';const sel=p.querySelector('select');let g='',h='<option value="">— 選牌 —</option>';const la=p.dataset.la!=null||p.dataset.lw!=null;CARDS.forEach(c=>{if((c.s==='len')!==(la||F.deck==='len'))return;if(used.has(c.n)&&c.n!==own)return;if(c.s!==g){if(g)h+='</optgroup>';h+=`<optgroup label="${SUITN[c.s]}">`;g=c.s}h+=`<option>${esc(c.n)}</option>`});sel.innerHTML=h+'</optgroup>';sel.value=own})}
 function syncInsUI(){F.ins.forEach((x,i)=>{const before=x.r;insOrient(F,x);const row=sheet.querySelector(`[data-insrow="${i}"]`);if(!row)return;row.querySelector('.insinfo').innerHTML=insInfo(x);if(before!==x.r){const p=row.querySelector('.pick');p.querySelector('.face').outerHTML=face(x)}})}
-function drawLive(){drawLenTech();syncInsUI();drawSugg();const el=$('liveBox');if(!el)return;const n=F.cards.filter(c=>c.c).length;const sp=spreadOf(F.spread);let r=sp.lay?String(sp.lay[0]).split('/').reduce((x,y)=>x/ +y):1.4;el.innerHTML=F.cards.length?`<div style="max-width:min(100%,${Math.round((isDesk()?440:300)*r)+50}px);margin:0 auto">`+boardHTML(F)+'</div>'+`<div class="cap">已選 ${n}／${F.cards.length} 張${F.cards.reduce((a,c)=>a+(c.aux||[]).filter(x=>x.c&&!x.m).length,0)?'・含輔助牌':''}</div>`:''}
+function drawLive(){drawLenTech();lnaPosSync();syncInsUI();drawSugg();const el=$('liveBox');if(!el)return;const n=F.cards.filter(c=>c.c).length;const sp=spreadOf(F.spread);let r=sp.lay?String(sp.lay[0]).split('/').reduce((x,y)=>x/ +y):1.4;el.innerHTML=F.cards.length?`<div style="max-width:min(100%,${Math.round((isDesk()?440:300)*r)+50}px);margin:0 auto">`+boardHTML(F)+'</div>'+`<div class="cap">已選 ${n}／${F.cards.length} 張${F.cards.reduce((a,c)=>a+(c.aux||[]).filter(x=>x.c&&!x.m).length,0)?'・含輔助牌':''}</div>`:''}
 const PRICE={q:{},t:{}};
 function feeTxt(s){if(!s.feeUnit||!s.feeN)return '';return (s.feeUnit==='q'?s.feeN+' 題':(s.feeN%60?(s.feeN/60).toFixed(1).replace('.0',''):s.feeN/60)+' 小時')+'・'}
 function drawFee(){const el=$('feeOpt');if(!el)return;const u=F.feeUnit;if(!u){el.innerHTML='';return}
@@ -872,13 +969,29 @@ function drawFee(){const el=$('feeOpt');if(!el)return;const u=F.feeUnit;if(!u){e
   el.innerHTML=`<div class="seg" id="feeQ">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${+F.feeN===v}">${l}${PRICE[u][v]?'・$'+PRICE[u][v]:''}</button>`).join('')}</div><div class="feerow" style="margin-top:8px"><input id="feeN" type="number" inputmode="numeric" value="${esc(F.feeN||'')}" placeholder="${u==='q'?'題數':'分鐘'}"><span>${u==='q'?'題':'分鐘'}</span></div>`;
   $('feeQ').onclick=e=>{const b=e.target.closest('button');if(!b)return;F.feeN=+b.dataset.v;$('feeN').value=F.feeN;const p=PRICE[u][F.feeN];if(p)$('sFee').value=p;$('feeQ').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===F.feeN))};
   $('feeN').oninput=()=>{F.feeN=+$('feeN').value||'';const p=PRICE[u][F.feeN];if(p)$('sFee').value=p;$('feeQ').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===F.feeN))};}
-function target(p){if(!F)return null;if(p.dataset.m)return F.mind;if(p.dataset.n!=null)return F.ins[+p.dataset.n];const i=+p.dataset.i;const c=F.cards[i];if(!c)return null;return p.dataset.a!=null?c.aux[+p.dataset.a]:c}
-sheet.addEventListener('change',e=>{const s=e.target;if(s.matches('.pick select')){const p=s.closest('.pick'),c=target(p);if(!c)return;c.c=s.value;if(p.dataset.n!=null){c.from=[];c.fromR=null;if(c.auto){c.auto=false;drawIns();return}}p.querySelector('.face').outerHTML=face(c);refreshOpts();drawLive()}});
-sheet.addEventListener('input',e=>{const s=e.target;if(F&&s.dataset&&s.dataset.lbl!=null)F.labels[+s.dataset.lbl]=s.value});
+function target(p){if(!F)return null;if(p.dataset.la!=null)return F.lena?F.lena.cards[+p.dataset.la]:null;if(p.dataset.lw!=null)return F.lenw?F.lenw.cards[+p.dataset.lw]:null;if(p.dataset.m)return F.mind;if(p.dataset.n!=null)return F.ins[+p.dataset.n];const i=+p.dataset.i;const c=F.cards[i];if(!c)return null;return p.dataset.a!=null?c.aux[+p.dataset.a]:c}
+sheet.addEventListener('change',e=>{const s=e.target;
+  if(F&&(s.id==='lnWOn'&&F.lena||s.id==='lnAOn'&&F.lenw)&&s.checked){const A=s.id==='lnAOn',o=A?F.lenw:F.lena,k=A?'a':'w';
+    if(o.cards.some(x=>x.c)&&F._lnAsk!==k){s.checked=false;F._lnAsk=k;toast(A?'會清掉「整題再問一次」已選的雷諾曼，再勾一次確認':'會清掉「補充單一位置」已選的雷諾曼，再勾一次確認');return}
+    delete F._lnAsk;if(A){delete F.lenw;delete F._lenwOff;$('lnWOn').checked=false;try{localStorage.setItem('cbLnW','')}catch(err){}}else{delete F.lena;delete F._lenaOff;$('lnAOn').checked=false;try{localStorage.setItem('cbLnA','')}catch(err){}}}
+  if(F&&s.id==='lnWOn'){if(s.checked){F.lenw=F._lenwOff||lnwBlank()}else{F._lenwOff=F.lenw;delete F.lenw}try{localStorage.setItem('cbLnW',s.checked?'1':'')}catch(err){}drawLnA();refreshOpts();drawLive();return}
+  if(F&&s.id==='lnAOn'){if(s.checked){F.lena=F._lenaOff||lnaBlank(2)}else{F._lenaOff=F.lena;delete F.lena}try{localStorage.setItem('cbLnA',s.checked?'1':'')}catch(err){}drawLnA();refreshOpts();drawLive();return}
+  if(F&&s.dataset&&s.dataset.hc!=null){const c=F.cards[+s.dataset.hc];if(c){if(s.value)c.h=s.value;else delete c.h}drawPos();return}
+  if(F&&F.lena&&s.dataset&&s.dataset.lato!=null){const g=+s.dataset.lato;F.lena.cards.forEach(x=>{if(x.g===g)x.to=+s.value});drawLive();return}
+  if(s.matches('.pick select')&&(s.closest('.pick').dataset.la!=null||s.closest('.pick').dataset.lw!=null)){const c=target(s.closest('.pick'));if(!c)return;c.c=s.value;drawLnA();drawLive();return}
+  if(s.matches('.pick select')){const p=s.closest('.pick'),c=target(p);if(!c)return;c.c=s.value;if(p.dataset.n!=null){c.from=[];c.fromR=null;if(c.auto){c.auto=false;drawIns();return}}p.querySelector('.face').outerHTML=face(c);refreshOpts();drawLive()}});
+sheet.addEventListener('input',e=>{const s=e.target;if(F&&s.id==='lnANote'){F.lnote=s.value;return}if(F&&s.dataset&&s.dataset.lbl!=null)F.labels[+s.dataset.lbl]=s.value});
 sheet.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!F)return;
   if(b.classList.contains('rv')){const p=b.closest('.pick'),c=target(p);if(!c)return;c.r=!c.r;b.setAttribute('aria-pressed',c.r);p.querySelector('.face').outerHTML=face(c);drawLive();return}
   if(b.dataset.addaux!=null){const cc=F.cards[+b.dataset.addaux];cc.aux.push({c:'',r:false});if(F.deck==='len'&&cc.aux.filter(a=>!a.m).length<2)cc.aux.push({c:'',r:false});drawPos();return}
   if(b.dataset.rmaux){const [i,j]=b.dataset.rmaux.split('-').map(Number);F.cards[i].aux.splice(j,1);drawPos();return}
+  if(b.dataset.hdraw!=null){const pick=()=>{const u=new Set(F.cards.map(c=>c.h).filter(Boolean)),pool=HOUSE_CARDS.filter(x=>!u.has(x));if(!pool.length)return '';const r=new Uint32Array(1);crypto.getRandomValues(r);return pool[r[0]%pool.length]};const v=b.dataset.hdraw;
+    if(v==='all')F.cards.forEach(c=>{if(!c.h)c.h=pick()});else if(v==='clear')F.cards.forEach(c=>delete c.h);else{const c=F.cards[+v];if(c)c.h=pick()}drawPos();return}
+  if(b.id==='addLa'&&F.lena){const L=F.lena.cards;lnGroups(L);const taken=new Set(L.map(x=>x.to)),to=F.cards.findIndex((_,i)=>!taken.has(i)),g=Math.max(-1,...L.map(x=>x.g))+1;L.push({c:'',to,g},{c:'',to,g});drawLnA();return}
+  if(b.dataset.lwn!=null&&F.lenw){const k=+b.dataset.lwn,W=F.lenw.cards;try{localStorage.setItem('cbLnWn',String(k))}catch(err){}while(W.length<k)W.push({c:''});W.length=k;drawLnA();drawLive();return}
+  if(b.dataset.add3!=null&&F.lena){const L=F.lena.cards,g=+b.dataset.add3,ix=lnGroups(L).get(g);if(ix&&ix.length<3){const last=ix[ix.length-1];L.splice(last+1,0,{c:'',to:L[last].to,g})}drawLnA();return}
+  if(b.dataset.rm3!=null&&F.lena){F.lena.cards.splice(+b.dataset.rm3,1);drawLnA();drawLive();return}
+  if(b.dataset.rmla!=null&&F.lena){const g=+b.dataset.rmla;F.lena.cards=F.lena.cards.filter(x=>x.g!==g);drawLnA();drawLive();return}
   if(b.dataset.sugg!=null){const s=insSuggest(F)[+b.dataset.sugg];if(s){F.ins.push(s);drawIns()}return}
   if(b.id==='addIns'){F.ins.push({c:'',r:false,from:[],auto:false});drawIns();return}
   if(b.dataset.rmins!=null){F.ins.splice(+b.dataset.rmins,1);drawIns();return}
